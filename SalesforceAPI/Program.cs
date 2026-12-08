@@ -1,19 +1,25 @@
-using Microsoft.Extensions.Configuration;
 using SalesforceAPI;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-builder.Services.Configure<SalesforceConfiguration>(builder.Configuration.GetSection("Salesforce"));
+builder.Services
+    .AddOptions<SalesforceConfiguration>()
+    .Bind(builder.Configuration.GetSection("Salesforce"))
+    .Validate(configuration =>
+        !string.IsNullOrWhiteSpace(configuration.ClientId)
+        && !string.IsNullOrWhiteSpace(configuration.ClientSecret)
+        && !string.IsNullOrWhiteSpace(configuration.Username)
+        && !string.IsNullOrWhiteSpace(configuration.Password)
+        && !string.IsNullOrWhiteSpace(configuration.SecurityToken),
+        "All Salesforce credentials (ClientId, ClientSecret, Username, Password, SecurityToken) must be configured.")
+    .ValidateOnStart();
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 builder.Services.AddTransient<SalesforceService>();
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

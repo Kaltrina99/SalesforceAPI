@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Options;
 using Salesforce.Common;
 using Salesforce.Force;
+using System.Collections.Generic;
 
 namespace SalesforceAPI
 {
@@ -13,7 +14,7 @@ namespace SalesforceAPI
             _salesforceConfig = salesforceConfig.Value;
         }
 
-        public async Task CreateCustomObjectsAsync(string objectName, IEnumerable<CustomObject> customObjects)
+        public async Task CreateCustomObjectsAsync(string objectName, IEnumerable<Dictionary<string, object>> records)
         {
             var auth = new AuthenticationClient();
 
@@ -21,18 +22,9 @@ namespace SalesforceAPI
 
             var client = new ForceClient(auth.InstanceUrl, auth.AccessToken, auth.ApiVersion);
 
-            // Example: Create objects in Salesforce using customObjects and the ForceClient
-            foreach (var customObject in customObjects)
+            foreach (var record in records)
             {
-                var properties = new Dictionary<string, object>();
-
-                foreach (var propertyInfo in customObject.GetType().GetProperties())
-                {
-                    var value = propertyInfo.GetValue(customObject);
-                    properties[propertyInfo.Name] = value;
-                }
-
-                await client.CreateAsync(objectName, properties);
+                await client.CreateAsync(objectName, record);
             }
         }
     }
